@@ -18,15 +18,16 @@ Scope {
 
 			id: bar
 			anchors {
-				top: true;
-				bottom: true;
-				left: true;
-				right: false;
+				top: true
+				bottom: true
+				left: true
+				right: false
 			}
 
 			property int barWidth: 36
 			property int cornerSize: 12
 			property color barColor: "#000000"
+			property int bezelWidth: 4
 
 			anchors {
 				top: true
@@ -82,6 +83,11 @@ Scope {
 			Item {
 				width: bar.barWidth
 				height: parent.height
+				anchors {
+					top: parent.top
+					bottom: parent.bottom
+					left: parent.left
+				}
 				// anchors.fill: parent;
 
 				// Top Section
@@ -155,7 +161,7 @@ Scope {
 						id: application
 						anchors.horizontalCenter: parent.horizontalCenter
 						anchors.verticalCenter: parent.verticalCenter
-						text: Hyprland.activeToplevel.workspace.id == Hyprland.focusedWorkspace.id ?
+						text: Hyprland.activeToplevel && Hyprland.activeToplevel.workspace.id == Hyprland.focusedWorkspace.id ?
 							Hyprland.activeToplevel.wayland.appId : "Desktop"
 						rotation: 270
 						color: "white"

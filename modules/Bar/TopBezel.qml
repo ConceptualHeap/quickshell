@@ -1,0 +1,27 @@
+import QtQuick
+import Quickshell
+
+Scope {
+	id: root
+
+	Variants {
+		model: Quickshell.screens
+
+		PanelWindow {
+			required property var modelData
+			screen: modelData
+
+			id: topBezel
+
+			implicitHeight: 4
+
+			color: "black"
+
+			anchors {
+				top: true;
+				left: true;
+				right: true;
+			}
+		}
+	}
+}
