@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import "../"
 
 Scope {
@@ -19,6 +20,8 @@ Scope {
 
 	PanelWindow {
 		id: menu
+
+		// WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
 		property int cornerSize: ModuleInfo.cornerSize
 		property int buttonSize: ModuleInfo.pmenuButtonSize

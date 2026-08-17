@@ -57,6 +57,7 @@ Scope {
 				layer.enabled: true
 				visible: true
 				antialiasing: true
+
 				ShapePath {
 					id: path
 					fillColor: "black"
@@ -71,20 +72,19 @@ Scope {
 					property int openingDuration: 200
 					property int closingDuration: 200
 
-					// property bool cornerAnim: false
-
 					// Opening width
 					NumberAnimation on pmenuWidth {
 						from: 0; to: ModuleInfo.pmenuWidth
 						running: ModuleInfo.pmenuOpen
 						duration: path.openingDuration
+						easing.type: Easing.OutQuad
 					}
 					// Closing width
 					NumberAnimation on pmenuWidth {
 						from: ModuleInfo.pmenuWidth; to: 0
 						running: !ModuleInfo.pmenuOpen
 						duration: path.closingDuration
-						// onFinished: path.cornerAnim = true
+						easing.type: Easing.InQuad
 					}
 					// Opening corner
 					NumberAnimation on cornerSizeX {
@@ -96,8 +96,6 @@ Scope {
 					// Closing corner
 					NumberAnimation on cornerSizeX {
 						from: ModuleInfo.cornerSize; to: 0
-						// running: path.cornerAnim
-						// onFinished: path.cornerAnim = false
 						running: !ModuleInfo.pmenuOpen
 						duration: path.closingDuration
 						easing.type: Easing.InExpo

@@ -22,6 +22,15 @@ Scope {
 				left: true;
 				right: true;
 			}
+
+			Rectangle {
+				anchors.fill: parent
+				color: "black"
+				border {
+					color: "red"
+					width: 0
+				}
+			}
 		}
 	}
 }

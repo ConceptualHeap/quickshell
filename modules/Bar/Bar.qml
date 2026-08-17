@@ -55,11 +55,16 @@ Scope {
 				ShapePath {
 					fillColor: bar.barColor
 					strokeWidth: 0
+					strokeColor: "red"
 
 					startX: 0
 					startY: 0
 
-					PathLine { x: bar.barWidth + bar.cornerSize; y: 0 }
+					PathLine {
+						relativeX: bar.barWidth//  + bar.cornerSize
+						relativeY: 0
+					}
+					/*
 					PathArc {
 						x: bar.barWidth
 						y: bar.cornerSize
@@ -67,15 +72,18 @@ Scope {
 						radiusY: bar.cornerSize
 						direction: PathArc.Counterclockwise
 					}
+					*/
 
-					PathLine { x: bar.barWidth; y: bar.height - bar.cornerSize }
+					PathLine { relativeX: 0; relativeY: bar.height }
+					/*
 					PathArc {
 						x: bar.barWidth + bar.cornerSize
 						y: bar.height
 						radiusX: bar.cornerSize; radiusY: bar.cornerSize
 						direction: PathArc.Counterclockwise
 					}
-					PathLine { x: 0; y: bar.height }
+					*/
+					PathLine { x: 0; relativeY: 0 }
 					PathLine { x: 0; y: 0 }
 				}
 			}
