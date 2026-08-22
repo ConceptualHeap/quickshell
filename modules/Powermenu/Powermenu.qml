@@ -36,6 +36,9 @@ Scope {
 			// bottom: true
 			right: true
 		}
+
+		WlrLayershell.layer: WlrLayer.Overlay
+
 		color: "transparent"
 		implicitWidth: ModuleInfo.pmenuWidth
 		implicitHeight: ModuleInfo.pmenuHeight

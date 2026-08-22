@@ -8,6 +8,9 @@ Singleton {
 	property int cornerSize: 16
 	property int bezelWidth: 4
 
+	// Bar
+	property int barWidth: 36
+
 	// Powermenu
 	property bool pmenuOpen: false
 	property int pmenuButtonSize: 64

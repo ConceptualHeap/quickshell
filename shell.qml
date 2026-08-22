@@ -2,42 +2,37 @@ import Quickshell
 import "./modules/Bar"
 import "./modules/AppLauncher"
 import "./modules/Powermenu"
+import "./modules/Underlay"
 
 ShellRoot {
 	id: root
 
-
 	LazyLoader {
-		id: pmenuLoader
-		Powermenu {}
-		loading: false
-	}
-	LazyLoader {
-		id: topBezelLoader
-		TopBezel {}
-		loading: false
-		onLoadingChanged: {}
-	}
-	LazyLoader {
-		id: bottomBezelLoader
-		BottomBezel {}
-		loading: false
-		onLoadingChanged: {}
-	}
-	LazyLoader {
-		id: rightBezelLoader
-		RightBezel {}
+		id: underlayLoader
+		Underlay {}
 		loading: true
-		onLoadingChanged: {
-			pmenuLoader.loading = true
-			topBezelLoader.loading = true
-			bottomBezelLoader.loading = true
-		}
+		onLoadingChanged: barLoader.loading = true
 	}
 	LazyLoader {
 		id: barLoader
 		Bar {}
-		loading: true
+		loading: false
+		onLoadingChanged: {
+			pmenuLoader.loading = true
+		}
 	}
-	AppLauncher {}
+	LazyLoader {
+		id: pmenuLoader
+		Powermenu {}
+		loading: false
+		onLoadingChanged: {
+			launcherLoader.loading = true
+		}
+	}
+	LazyLoader {
+		id: launcherLoader
+		AppLauncher {}
+		loading: false
+		onLoadingChanged: { }
+	}
 }

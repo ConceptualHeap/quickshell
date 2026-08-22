@@ -1,13 +1,13 @@
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
+import Quickshell.Wayland
 import QtQuick.Layouts
 import Quickshell.Hyprland
+import "../"
 
 Scope {
 	id: root
-
-	readonly property string location: "left"
 
 	Variants {
 		model: Quickshell.screens
@@ -24,10 +24,12 @@ Scope {
 				right: false
 			}
 
-			property int barWidth: 36
-			property int cornerSize: 12
-			property color barColor: "#000000"
-			property int bezelWidth: 4
+			WlrLayershell.layer: WlrLayer.Overlay
+
+			property int barWidth: ModuleInfo.barWidth
+			// property int cornerSize: 12
+			// property color barColor: "black"
+			// property int bezelWidth: 4
 
 			anchors {
 				top: true
@@ -35,8 +37,7 @@ Scope {
 				left: true
 				right: false
 			}
-			implicitWidth: barWidth + cornerSize
-			exclusiveZone: barWidth
+			implicitWidth: barWidth
 			color: "transparent"
 
 			mask: Region {
@@ -48,6 +49,7 @@ Scope {
 				}
 			}
 
+			/*
 			Shape {
 				anchors.fill: parent
 				antialiasing: true
@@ -64,29 +66,14 @@ Scope {
 						relativeX: bar.barWidth//  + bar.cornerSize
 						relativeY: 0
 					}
-					/*
-					PathArc {
-						x: bar.barWidth
-						y: bar.cornerSize
-						radiusX: bar.cornerSize
-						radiusY: bar.cornerSize
-						direction: PathArc.Counterclockwise
-					}
-					*/
 
 					PathLine { relativeX: 0; relativeY: bar.height }
-					/*
-					PathArc {
-						x: bar.barWidth + bar.cornerSize
-						y: bar.height
-						radiusX: bar.cornerSize; radiusY: bar.cornerSize
-						direction: PathArc.Counterclockwise
-					}
-					*/
+
 					PathLine { x: 0; relativeY: 0 }
 					PathLine { x: 0; y: 0 }
 				}
 			}
+			*/
 
 			Item {
 				width: bar.barWidth
@@ -120,6 +107,10 @@ Scope {
 								family: "JetbrainsMono Nerd Font"
 								pixelSize: 24
 							}
+						}
+						MouseArea {
+							anchors.fill: parent
+							onClicked: Quickshell.execDetached(["sh", "-c", "qs ipc call applauncher toggle"])
 						}
 					}
 					// Workspaces
@@ -207,5 +198,24 @@ Scope {
 				}
 			}
 		}
+	}
+
+	Bezel {
+		topAnchor: true
+		bottomAnchor: false
+		leftAnchor: true
+		rightAnchor: true
+	}
+	Bezel {
+		topAnchor: false
+		bottomAnchor: true
+		leftAnchor: true
+		rightAnchor: true
+	}
+	Bezel {
+		topAnchor: true
+		bottomAnchor: true
+		leftAnchor: false
+		rightAnchor: true
 	}
 }

@@ -87,7 +87,7 @@ Scope {
 			from: -launcher.width
 			to: 4
 			running: root.open
-			duration: 200
+			duration: 100
 			easing.type: Easing.InExpo
 		}
 		// Closing
@@ -95,7 +95,7 @@ Scope {
 			from: 4
 			to: -launcher.width
 			running: !root.open
-			duration: 200
+			duration: 100
 			easing.type: Easing.OutExpo
 		}
 
