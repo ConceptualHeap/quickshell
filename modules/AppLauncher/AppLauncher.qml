@@ -20,6 +20,8 @@ Scope {
 	}
 
 	property int selectedIndex: 0
+	property int windowStart: 0
+	property int windowEnd: ModuleInfo.launcherMaxResults - 1
 
 	ScriptModel {
 		id: filteredApps
@@ -70,20 +72,20 @@ Scope {
 		// exclusionMode: ExclusionMode.Ignore
 		exclusiveZone: -1
 
-		implicitHeight: 384
-		implicitWidth: 512
+		implicitWidth: ModuleInfo.launcherWidth // ModuleInfo.launcherSearchWidth + (ModuleInfo.launcherPadding * 2)
+		implicitHeight: ModuleInfo.launcherHeight // TODO:
 
 		anchors {
-			top: false
-			bottom: true
+			top: true
+			bottom: false
 			left: false
 			right: false
 		}
 
-		margins.bottom: root.open ? ModuleInfo.bezelWidth : -launcher.implicitHeight
+		margins.top: root.open ? ModuleInfo.bezelWidth : -launcher.implicitHeight
 
 		// Opening
-		NumberAnimation on margins.bottom {
+		NumberAnimation on margins.top {
 			from: -launcher.width
 			to: 4
 			running: root.open
@@ -101,7 +103,7 @@ Scope {
 
 		ColumnLayout {
 			anchors.fill: parent
-			spacing: 8
+			spacing: ModuleInfo.launcherSpacingPrimary
 
 			/*
 			Text {
@@ -118,7 +120,7 @@ Scope {
 			Rectangle {
 				id: searchBar
 				Layout.fillWidth: true
-				height: 64
+				height: ModuleInfo.launcherSearchHeight
 				color: "black"
 				radius: 8
 				border {
@@ -126,175 +128,167 @@ Scope {
 					width: 2
 				}
 
-				TextInput {
-					id: searchInput
-					Layout.fillWidth: true
-					Layout.alignment: Qt.AlignVCenter
+				property int textSize: 16
+
+				Rectangle {
+					color: "transparent"
+					// width: parent.width - ModuleInfo.launcherSearchHeight / 2
+					// height: 18
+					// anchors.centerIn: parent
 					anchors {
-						centerIn: parent
+						fill: parent
+						topMargin: (parent.height / 2) - (searchBar.textSize - 6)
+						leftMargin: parent.height / 3
+						rightMargin: parent.height / 3
 					}
-					color: "white"
-					font {
-						family: "JetbrainsMono Nerd Font"
-						pixelSize: 16
-					}
-					focus: true
-					cursorDelegate: Rectangle {
-						visible: false
+					border {
+						width: 0
+						color: "red"
 					}
 
-					// Placeholder text
-					/*
-					Text {
-						anchors.fill: parent
-						text: "Type to search..."
-						visible: !parent.text && !parent.activeFocus
-						verticalAlignment: Text.AlignVCenter
-						font: parent.font
+					TextInput {
+						id: searchInput
+						Layout.fillWidth: true
 						color: "white"
-					}
-					*/
-
-					Keys.onEscapePressed: root.toggle()
-
-					onTextChanged: root.selectedIndex = 0 // text === "" ? -1 : 0
-
-					Keys.onPressed: event => {
-						if (event.key === Qt.Key_Down) {
-							event.accepted = true
-							root.selectedIndex = Math.min(root.selectedIndex + 1, resultList.count - 1)
-							resultList.positionViewAtIndex(root.selectedIndex, ListView.Contain)
+						font {
+							family: "JetbrainsMono Nerd Font"
+							pixelSize: searchBar.textSize
 						}
-						else if (event.key === Qt.Key_Up) {
-							event.accepted = true
-							root.selectedIndex = Math.max(root.selectedIndex - 1, 0)
-							resultList.positionViewAtIndex(root.selectedIndex, ListView.contain)
+						focus: true
+						/*
+						cursorDelegate: Rectangle {
+						visible: false
 						}
-						else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-							event.accepted = true
-							if (root.selectedIndex >= 0) {
-								const entry = filteredApps.values[root.selectedIndex]
-								if (entry) root.launchApp(entry)
+						*/
+
+						// Placeholder text
+						Text {
+							anchors.fill: parent
+							text: "Type to search..."
+							visible: !parent.text // && !parent.activeFocus
+							verticalAlignment: Text.AlignVCenter
+							font {
+								family: "JetbrainsMono Nerd Font"
+								pixelSize: searchBar.textSize
+							}
+							color: "white"
+							opacity: 0.5
+						}
+
+						Keys.onEscapePressed: root.toggle()
+
+						onTextChanged: {
+							root.selectedIndex = 0 // text === "" ? -1 : 0
+							root.windowStart = 0
+							root.windowEnd = ModuleInfo.launcherMaxResults - 1
+						}
+
+						Keys.onPressed: event => {
+							if (event.key === Qt.Key_Down) {
+								event.accepted = true
+								root.selectedIndex = Math.min(root.selectedIndex + 1, resultList.count - 1)
+								if (root.selectedIndex > root.windowEnd) {
+									root.windowStart++
+									root.windowEnd++
+									// root.windowEnd = root.selectedIndex
+									// root.windowStart = root.windowEnd - ModuleInfo.launcherMaxResults
+								}
+								// resultList.positionViewAtIndex(root.selectedIndex, Repeater.Contain)
+							}
+							else if (event.key === Qt.Key_Up) {
+								event.accepted = true
+								root.selectedIndex = Math.max(root.selectedIndex - 1, 0)
+								if (root.selectedIndex < root.windowStart) {
+									root.windowStart--
+									root.windowEnd--
+								}
+								// resultList.positionViewAtIndex(root.selectedIndex, ListView.contain)
+							}
+							else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+								event.accepted = true
+								if (root.selectedIndex >= 0) {
+									const entry = filteredApps.values[root.selectedIndex]
+									if (entry) root.launchApp(entry)
+								}
+							}
+							else if (event.key === Qt.Key_Tab) {
+								event.accepted = true
+								root.selectedIndex = Math.min(root.selectedIndex + 1, resultList.count - 1)
+								resultList.positionViewAtIndex(root.selectedIndex, ListView.Contain)
 							}
 						}
-						else if (event.key === Qt.Key_Tab) {
-							event.accepted = true
-							root.selectedIndex = Math.min(root.selectedIndex + 1, resultList.count - 1)
-							resultList.positionViewAtIndex(root.selectedIndex, ListView.Contain)
-						}
 					}
 				}
 			}
 
-			// Results count
-			/*
-			Text {
-				text: resultList.count + " application" + (resultList.count === 1 ? "" : "s")
-				color: "white"
-				font {
-					family: "JetbrainsMono Nerd Font"
-					pixelSize: 12
-				}
-			}
-			*/
-
-			// App list
-			ListView {
-				id: resultList
+			// Result List
+			Column {
 				Layout.fillWidth: true
 				Layout.fillHeight: true
-				model: filteredApps
-				clip: true
-				boundsBehavior: Flickable.StopAtBounds
-				currentIndex: root.selectedIndex
-				highlightMoveDuration: 150
-				highlightMoveVelocity: -1
-				Layout.leftMargin: 8
-				Layout.rightMargin: 8
-				spacing: 4
-
+				Layout.leftMargin: 4
+				Layout.rightMargin: 4
 				/*
-				highlight: Rectangle {
-					color: "black"
-					visible: root.selectedIndex >= 0
-
-					Rectangle {
-						width: 3
-						height: 24
-						radius: 2
-						color: "white"
-						anchors.left: parent.left
-						anchors.leftMargin: 2
-						anchors.verticalCenter: parent.verticalCenter
-					}
+				color: "transparent"
+				border {
+					color: "red"
+					width: 1
 				}
 				*/
+				spacing: ModuleInfo.launcherSpacingSecondary
 
-				delegate: Rectangle {
-					id: delegateRoot
-					required property var modelData
-					required property int index
+				Repeater {
+					id: resultList
+					model: filteredApps// .values.slice(root.windowStart, root.windowEnd)
+					Rectangle {
+						id: delegateRoot
+						required property var modelData
+						required property var index
 
-					// Layout.alignment: Qt.AlignHCenter
-					width: resultList.width
-					height: 48
-					radius: 8
-					color: root.selectedIndex == index ? "black" : "transparent"
-					border {
-						color: "white"
-						width: root.selectedIndex == index ? 1 : 0
-					}
+						property bool selected: root.selectedIndex == index
 
-					RowLayout {
-						anchors.fill: parent
-						spacing: 4
+						visible: index >= root.windowStart && index <= root.windowEnd ? true : false
 
-						// Selected
-						Rectangle {
-							width: 3
-							height: 24
-							radius: 2
-							color: "white"
-							// color: root.selectedIndex == index ? "white" : "transparent"
-							Layout.leftMargin: 8
-							visible: root.selectedIndex == index
-						}
+						width: parent.width
+						height: selected ? ModuleInfo.launcherResultHeight + 4 : ModuleInfo.launcherResultHeight
+						radius: 8
 
-						// App icon
-						Item {
-							width: 28
-							height: 28
-							Layout.alignment: Qt.AlignVCenter
+						color: selected ? "white" : "transparent"
 
-							IconImage {
-								anchors.fill: parent
-								source: Quickshell.iconPath(delegateRoot.modelData.icon ?? "", true)
-								visible: (delegateRoot.modelData.icon ?? "") !== ""
+						RowLayout {
+							anchors.fill: parent
+							spacing: 12
+
+							// Selected
+							Rectangle {
+								width: 3
+								height: 24
+								radius: 2
+								color: "black"
+								// color: root.selectedIndex == index ? "white" : "transparent"
+								Layout.leftMargin: 12
+								visible: root.selectedIndex == index
 							}
-							// Fallback icon
-							Text {
-								anchors.centerIn: parent
-								text: ""
-								color: "white"
-								font.pixelSize: 20
-								font.family: "JetbrainsMono Nerd Font"
-								visible: (delegateRoot.modelData.icon ?? "") === ""
-							}
-						}
 
-						// App info
-						ColumnLayout {
-							Layout.fillWidth: true
-							Layout.alignment: Qt.AlignVCenter
-
-							Text {
-								text: delegateRoot.modelData.name ?? ""
-								color: "white"
-								font.pixelSize: 16
-								font.family: "JetbrainsMono Nerd Font"
-								font.bold: root.selectedIndex == index
-								elide: Text.ElideRight
+							// App info
+							ColumnLayout {
 								Layout.fillWidth: true
+								Layout.alignment: Qt.AlignVCenter
+
+								Text {
+									text: delegateRoot.modelData.name ?? ""
+									color: selected ? "black" : "white"
+									font.pixelSize: 16
+									font.family: "JetbrainsMono Nerd Font"
+									font.bold: selected
+									elide: Text.ElideRight
+									Layout.fillWidth: true
+
+									property int diff: root.selectedIndex - delegateRoot.index < 0 ?
+										delegateRoot.index - root.selectedIndex :
+										root.selectedIndex - delegateRoot.index
+
+									opacity: diff == 0 ? 1 : 1 - diff / ModuleInfo.launcherMaxResults
+								}
 							}
 						}
 					}

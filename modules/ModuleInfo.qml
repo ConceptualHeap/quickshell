@@ -23,8 +23,16 @@ Singleton {
 	// Applauncher
 	property bool launcherOpen: false
 	property int launcherPadding: 32
-	property int launcherWidth: 512
-	property int launcherHeight: 384
+	// property int launcherHeight: 384
 	property int launcherTotalWidth: launcherWidth + launcherPadding * 2
 	property int launcherTotalHeight: launcherHeight + launcherPadding
+
+	property int launcherSearchWidth: 256 + 128
+	property int launcherSearchHeight: 64
+	property int launcherSpacingPrimary: 8
+	property int launcherSpacingSecondary: 4
+	property int launcherResultHeight: 48
+	property int launcherMaxResults: 7
+	property int launcherWidth: launcherSearchWidth + (launcherPadding * 2)
+	property int launcherHeight: launcherSearchHeight + (launcherPadding * 2) + ((launcherMaxResults - 1) * launcherResultHeight) + launcherSpacingPrimary + ((launcherMaxResults - 4) * launcherSpacingSecondary)
 }

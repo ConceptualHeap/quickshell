@@ -11,9 +11,9 @@ Shape {
 
 	ShapePath {
 		id: path
-		fillColor: "white"
+		fillColor: "black"
 		strokeColor: "white"
-		strokeWidth: 0
+		strokeWidth: 1
 
 		property int width: cutout.width
 		property int height: cutout.height
@@ -120,50 +120,7 @@ Shape {
 			direction: PathArc.Counterclockwise
 		}
 		// BOTTOM
-		PathLine {
-			x: (path.width / 2) - (path.bWidth / 2) - (2 * path.bCornerSizeX) + (path.barWidth / 2)
-			relativeY: 0
-		}
-		PathArc {
-			relativeX: path.bCornerSizeX
-			relativeY: -path.bCornerSizeY
-			radiusX: path.bCornerSizeX
-			radiusY: path.bCornerSizeY
-			direction: PathArc.Counterclockwise
-		}
-		PathLine {
-			relativeX: 0
-			relativeY: -(path.bHeight - 2 * path.bCornerSizeY)
-		}
-		PathArc {
-			relativeX: path.bCornerSizeX
-			relativeY: -path.bCornerSizeY
-			radiusX: path.bCornerSizeX
-			radiusY: path.bCornerSizeY
-			direction: PathArc.Clockwise
-		}
-		PathLine {
-			relativeX: (path.bWidth) - (2 * path.bCornerSizeX)
-			relativeY: 0
-		}
-		PathArc {
-			relativeX: path.bCornerSizeX
-			relativeY: path.bCornerSizeY
-			radiusX: path.bCornerSizeX
-			radiusY: path.bCornerSizeY
-			direction: PathArc.Clockwise
-		}
-		PathLine {
-			relativeX: 0
-			relativeY: (path.bHeight - 2 * path.bCornerSizeY)
-		}
-		PathArc {
-			relativeX: path.bCornerSizeX
-			relativeY: path.bCornerSizeY
-			radiusX: path.bCornerSizeX
-			radiusY: path.bCornerSizeY
-			direction: PathArc.Counterclockwise
-		}
+		//
 		// BOTTOM-RIGHT
 		PathLine {
 			x: path.width - path.bezelWidth - path.cornerSize
@@ -235,10 +192,54 @@ Shape {
 		}
 		// TOP
 		PathLine {
-			x: path.barWidth + path.cornerSize
-			y: path.bezelWidth
+			x: (path.width / 2) + (path.bWidth / 2) + (2 * path.bCornerSizeX) - (path.barWidth / 2) + (path.bezelWidth / 2)
+			relativeY: 0
+		}
+		PathArc {
+			relativeX: -path.bCornerSizeX
+			relativeY: path.bCornerSizeY
+			radiusX: path.bCornerSizeX
+			radiusY: path.bCornerSizeY
+			direction: PathArc.Counterclockwise
+		}
+		PathLine {
+			relativeX: 0
+			relativeY: (path.bHeight - 2 * path.bCornerSizeY)
+		}
+		PathArc {
+			relativeX: -path.bCornerSizeX
+			relativeY: path.bCornerSizeY
+			radiusX: path.bCornerSizeX
+			radiusY: path.bCornerSizeY
+			direction: PathArc.Clockwise
+		}
+		PathLine {
+			relativeX: -(path.bWidth) + (2 * path.bCornerSizeX)
+			relativeY: 0
+		}
+		PathArc {
+			relativeX: -path.bCornerSizeX
+			relativeY: -path.bCornerSizeY
+			radiusX: path.bCornerSizeX
+			radiusY: path.bCornerSizeY
+			direction: PathArc.Clockwise
+		}
+		PathLine {
+			relativeX: 0
+			relativeY: -(path.bHeight - 2 * path.bCornerSizeY)
+		}
+		PathArc {
+			relativeX: -path.bCornerSizeX
+			relativeY: -path.bCornerSizeY
+			radiusX: path.bCornerSizeX
+			radiusY: path.bCornerSizeY
+			direction: PathArc.Counterclockwise
 		}
 
 		// TOP-LEFT
+		PathLine {
+			x: path.startX
+			y: path.startY
+		}
 	}
 }
